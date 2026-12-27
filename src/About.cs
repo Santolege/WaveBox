@@ -7,8 +7,8 @@ using System.Reflection;
 [assembly: AssemblyTitle("WaveBox")]
 [assembly: AssemblyProduct("WaveBox")]
 [assembly: AssemblyDescription("Запись системного звука и автоматическое разделение треков")]
-[assembly: AssemblyVersion("1.7.0.0")]
-[assembly: AssemblyFileVersion("1.7.0.0")]
+[assembly: AssemblyVersion("1.8.0.0")]
+[assembly: AssemblyFileVersion("1.8.0.0")]
 [assembly: AssemblyCompany("Santolege")]
 [assembly: AssemblyCopyright("Copyright (c) 2026 Santolege")]
 
@@ -27,7 +27,7 @@ sealed class AboutBox:Form {
   FormBorderStyle=FormBorderStyle.FixedDialog;MaximizeBox=MinimizeBox=false;ShowInTaskbar=false;StartPosition=FormStartPosition.CenterParent;
   ClientSize=new Size(630,486);
   Line(this,"WaveBox",22,9,226,52,true,22);
-  Line(this,"Версия 1.7   /   Windows x64",358,16,250,38,true,11);
+  Line(this,"Версия 1.8   /   Windows x64",358,16,250,38,true,11);
   var tabs=new TabControl{Bounds=new Rectangle(20,74,590,340),Padding=new Point(16,6)};
   var info=new TabPage("О программе"){BackColor=Color.White};
   var license=new TabPage("Лицензия"){BackColor=Color.White};
@@ -47,11 +47,22 @@ sealed class AboutBox:Form {
   }
   Link(license,"Открыть LICENSE на GitHub ↗","https://github.com/Santolege/WaveBox/blob/main/LICENSE",20,258,530);
   Line(tools,"FFmpeg   /   преобразование и проверка MP3",20,9,545,35,true,11);
-  Line(tools,File.Exists(EncoderQueue.Encoder)?"FFmpeg найден в папке tools.":"Распакуйте папку tools из архива WaveBox.",20,45,540,29);
+  Line(tools,"FFmpeg встроен в WaveBox. Установка не требуется.",20,45,540,29);
   Line(tools,"В комплекте FFmpeg 9.1 Essentials от Gyan.dev (GNU GPL v3). FFmpeg запускается отдельно от WaveBox.",20,75,540,56);
   Link(tools,"Исходники FFmpeg ↗","https://github.com/FFmpeg/FFmpeg/commit/74e4393595cf2b5857f0da925c4e0dd74ea306e5",20,130,196);
   Link(tools,"Лицензии FFmpeg ↗","https://ffmpeg.org/legal.html",230,130,193);
-  Link(tools,"GNU GPL v3 ↗","https://www.gnu.org/licenses/gpl-3.0.html",430,130,138);
+  var notices=new Button{Text="GPL и сборка",Bounds=new Rectangle(420,128,144,34)};
+  notices.Click+=delegate{
+   using(var form=new Form{Text="FFmpeg 9.1 • GNU GPL v3",StartPosition=FormStartPosition.CenterParent,ClientSize=new Size(685,480)}){
+    var text=new TextBox{Dock=DockStyle.Fill,Multiline=true,ReadOnly=true,ScrollBars=ScrollBars.Both,WordWrap=false,Font=new Font("Consolas",10)};
+    foreach(var item in new[]{"FFmpeg-LICENSE.txt","FFmpeg-BUILD.txt"}){
+     using(var reader=new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream(item)))
+      text.AppendText(reader.ReadToEnd().Replace("\r\n","\n").Replace("\n","\r\n")+"\r\n");
+    }
+    text.Select(0,0);form.Controls.Add(text);form.ShowDialog(this);
+   }
+  };
+  tools.Controls.Add(notices);
   Line(tools,"LAME   /   кодирование MP3",20,172,540,34,true,11);
   Line(tools,"Проект LAME. Кодировщик libmp3lame используется через FFmpeg.",20,208,540,38);
   Link(tools,"Сайт LAME и сведения о лицензии LGPL ↗","https://lame.sourceforge.io/",20,251,536);

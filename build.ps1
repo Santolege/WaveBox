@@ -21,15 +21,29 @@ try {
             Copy-Item -LiteralPath (Join-Path $ToolsPath $name) -Destination build\tools
         }
     }
-    if ($Test -and !(Test-Path build\tools\ffmpeg.exe)) { throw 'Pass -ToolsPath pointing to the extracted tools folder.' }
+    $exe = 'build\tools\ffmpeg.exe'
+    if (!(Test-Path $exe)) { throw 'Provide the FFmpeg build inputs with -ToolsPath (see README).' }
+    if ((Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash -ne 'ED8F66CB877087A96F5BBB40A2944F0E764F2AD8870D5CB647360D912E62BC07') {
+        throw 'Incorrect FFmpeg binary'
+    }
+    $inputFile = [IO.File]::OpenRead((Resolve-Path $exe).Path)
+    try {
+        $outFile = [IO.File]::Create((Join-Path $PSScriptRoot 'build\ffmpeg.gz'))
+        try {
+            $gzip = [IO.Compression.GZipStream]::new($outFile, [IO.Compression.CompressionLevel]::Optimal)
+            try { $inputFile.CopyTo($gzip) } finally { $gzip.Dispose() }
+        } finally { $outFile.Dispose() }
+    } finally { $inputFile.Dispose() }
     $opts = @('/nologo','/codepage:65001','/platform:x64','/optimize+',"/r:$winmd",
         '/r:System.Runtime.dll','/r:System.Runtime.WindowsRuntime.dll',
-        '/r:System.Runtime.InteropServices.WindowsRuntime.dll','/resource:LICENSE,LICENSE')
+        '/r:System.Runtime.InteropServices.WindowsRuntime.dll','/resource:LICENSE,LICENSE',
+        '/resource:build\ffmpeg.gz,ffmpeg.gz','/resource:build\tools\FFmpeg-LICENSE.txt,FFmpeg-LICENSE.txt',
+        '/resource:build\tools\FFmpeg-BUILD.txt,FFmpeg-BUILD.txt')
     & $csc @opts /target:winexe /out:build\WaveBox.exe src\*.cs
     if ($LASTEXITCODE) { throw 'Build failed' }
     if ($Test) {
         foreach ($case in 'Split','Encode') {
-            & $csc /nologo /codepage:65001 /nowarn:0649 /platform:x64 "/out:build\$case.exe" src\Sound.cs src\Encoder.cs "tests\$case.cs"
+            & $csc @opts /nowarn:0649 "/out:build\$case.exe" src\Sound.cs src\Encoder.cs src\BundledFFmpeg.cs "tests\$case.cs"
             if ($LASTEXITCODE) { throw "Cannot compile $case" }
             & ".\build\$case.exe"
             if ($LASTEXITCODE) { throw "$case failed" }

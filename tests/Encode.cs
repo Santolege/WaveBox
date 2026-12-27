@@ -3,6 +3,15 @@ using System.IO;
 using System.Linq;
 class EncodeTest {
  static void Main(){
+  string temp;
+  using(var tool=new BundledFFmpeg()){
+   temp=EncoderQueue.Encoder=tool.FileName;
+   Run();
+  }
+  if(File.Exists(temp)||Directory.Exists(Path.GetDirectoryName(temp)))throw new Exception("Cleanup failed");
+  Console.WriteLine("Temporary FFmpeg removed");
+ }
+ static void Run(){
  var dir=Directory.CreateDirectory(Path.Combine("build",Guid.NewGuid().ToString())).FullName;
  Console.WriteLine(dir);
  var dest=Directory.CreateDirectory(Path.Combine(dir,"MP3")).FullName;

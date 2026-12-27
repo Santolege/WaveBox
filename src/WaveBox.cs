@@ -57,9 +57,9 @@ class WaveBox:Form{
   Put(b,x,y,w,38);return b;
  }
  public WaveBox(){
-  Text="WaveBox 1.7  •  Запись в MP3";Font=new Font("Segoe UI",10);BackColor=Color.FromArgb(241,245,247);ForeColor=Color.FromArgb(23,45,57);
+  Text="WaveBox 1.8  •  Запись в MP3";Font=new Font("Segoe UI",10);BackColor=Color.FromArgb(241,245,247);ForeColor=Color.FromArgb(23,45,57);
   FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;ClientSize=new Size(814,620);StartPosition=FormStartPosition.CenterScreen;
-  LabelAt("WaveBox  1.7",22,12,240,44,21,true);LabelAt("MP3   /   320 кбит/с",428,17,196,36,11,true);
+  LabelAt("WaveBox  1.8",22,12,240,44,21,true);LabelAt("MP3   /   320 кбит/с",428,17,196,36,11,true);
   Btn("О программе",630,16,160,()=>{using(var about=new AboutBox())about.ShowDialog(this);});
   LabelAt("Записывается весь звук основного выхода Windows. Выбор приложения задаёт только названия.",24,60,770,33);
   LabelAt("Источник названий",24,103,173,32,10,true);Put(source,200,105,444,31);
@@ -140,7 +140,7 @@ class WaveBox:Form{
  async void Begin(){
   if(loop!=null)return;
   try{
-   if(!File.Exists(EncoderQueue.Encoder))throw new IOException("Не найден tools\\ffmpeg.exe. Распакуйте весь ZIP вместе с папкой tools.");
+   if(!File.Exists(EncoderQueue.Encoder))throw new IOException("Встроенный FFmpeg недоступен. Перезапустите WaveBox.");
    Directory.CreateDirectory(Path.Combine(folder,"MP3"));list.Items.Clear();Mode(true);watch.Restart();split=0;clock.Reset();
    enc=new EncoderQueue(msg=>BeginInvoke(new Action(()=>{list.Items.Add(msg);list.TopIndex=list.Items.Count-1;})));
    bool useGaps=pauses.Checked;double seconds=(double)gap.Value;var input=loop=new Loopback();
@@ -164,7 +164,15 @@ class WaveBox:Form{
   }catch(Exception ex){status.Text="Запись остановлена.";MessageBox.Show(ex.Message,"WaveBox");}
   finally{loop=null;parts=null;level.Value=0;watch.Stop();Mode(false);if(closing)Close();}
  }
- [STAThread]static void Main(){Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);Application.Run(new WaveBox());}
+ [STAThread]static void Main(){
+  Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
+  try{
+   using(var ffmpeg=new BundledFFmpeg()){
+    EncoderQueue.Encoder=ffmpeg.FileName;
+    Application.Run(new WaveBox());
+   }
+  }catch(Exception ex){MessageBox.Show(ex.Message,"WaveBox",MessageBoxButtons.OK,MessageBoxIcon.Error);}
+ }
 }
 
 
