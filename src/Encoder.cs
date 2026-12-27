@@ -11,7 +11,7 @@ class EncoderQueue{
  public readonly Task Finished;
  public int waiting,ok,errors;
  readonly Action<string> notify;
- public static string Encoder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86),"Convertilla","ffmpeg.exe");
+ public static string Encoder=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"tools","ffmpeg.exe");
  public EncoderQueue(Action<string> callback){notify=callback;Finished=Task.Run((Action)ProcessAll);}
  public void Add(string file){Interlocked.Increment(ref waiting);files.Add(file);}
  public void End(){files.CompleteAdding();}
@@ -44,7 +44,7 @@ class EncoderQueue{
   }
  }
  static string ConvertFile(string file){
-  if(!File.Exists(Encoder))throw new IOException("FFmpeg из Convertilla не найден.");
+  if(!File.Exists(Encoder))throw new IOException("Не найден tools\\ffmpeg.exe. Распакуйте весь архив WaveBox.");
   string dir=Path.Combine(Path.GetDirectoryName(file),"MP3");Directory.CreateDirectory(dir);
   string dst=Path.Combine(dir,Path.GetFileNameWithoutExtension(file)+".mp3");
   string temp=Path.Combine(dir,Guid.NewGuid()+".part.mp3");

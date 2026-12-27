@@ -4,14 +4,14 @@
 
 **Запись системного звука с автоматическим разделением на треки.** Запустите воспроизведение один раз. WaveBox сохранит каждый трек в отдельный MP3, добавит номер к повторяющимся названиям и проверит файлы в фоне.
 
-[**Скачать WaveBox 1.6.0 для Windows x64**](https://github.com/Santolege/WaveBox/releases/download/v1.6.0/WaveBox-1.6.0-win-x64.zip) · [Релизы](https://github.com/Santolege/WaveBox/releases) · [Сообщить об ошибке](https://github.com/Santolege/WaveBox/issues) · [MIT](LICENSE)
+[**Скачать WaveBox 1.7.0 для Windows x64**](https://github.com/Santolege/WaveBox/releases/download/v1.7.0/WaveBox-1.7.0-win-x64.zip) · [Релизы](https://github.com/Santolege/WaveBox/releases) · [Сообщить об ошибке](https://github.com/Santolege/WaveBox/issues) · [MIT](LICENSE)
 
 ![Главное окно WaveBox с примером трёх записей](docs/wavebox.png)
 
 ## Первые шаги
 
-1. Подготовьте Windows 10 версии 1809 или новее либо Windows 11, архитектура x64, .NET Framework 4.8. Установите [Convertilla](https://convertilla.com/). WaveBox ищет `Convertilla\ffmpeg.exe` в папке `Program Files (x86)`. FFmpeg в архив не входит.
-2. Распакуйте ZIP и откройте `WaveBox.exe`. Выберите папку записи и источник названий. Чтобы увидеть недавно запущенный проигрыватель, нажмите **Обновить**.
+1. Подготовьте Windows 10 версии 1809 или новее либо Windows 11, архитектура x64, .NET Framework 4.8. **Convertilla больше не требуется.** FFmpeg уже включён в ZIP.
+2. Распакуйте ZIP целиком, сохраните подпапку `tools` рядом с программой и откройте `WaveBox.exe`. Выберите папку записи и источник названий. Чтобы увидеть недавно запущенный проигрыватель, нажмите **Обновить**.
 3. Нажмите **Записать**, затем запустите воспроизведение. Для ручного разделения нажмите **Новый трек**.
 4. Нажмите **Остановить** и дождитесь завершения очереди. Кнопка **Открыть MP3** покажет готовые файлы в подпапке `MP3`. По умолчанию это `Музыка\WaveBox\MP3`.
 
@@ -36,10 +36,10 @@
 
 ```powershell
 .\build.ps1
-.\build.ps1 -Test
+.\build.ps1 -ToolsPath C:\WaveBox\tools -Test
 ```
 
-Результат сборки — `build\WaveBox.exe`. Тесты используют искусственные сигналы и пишут файлы в `build`. Для проверки кодирования нужен FFmpeg из Convertilla. Тесты не включают системную запись.
+Результат сборки — `build\WaveBox.exe`. Тесты используют искусственные сигналы и пишут файлы в `build`. Замените `C:\WaveBox\tools` на путь к папке `tools` из распакованного релиза. Параметр `-ToolsPath` проверит SHA-256 кодировщика и скопирует его вместе с лицензией в `build\tools`. Тесты не включают системную запись.
 
 <details>
 <summary>Сведения о программе и лицензия</summary>
@@ -54,4 +54,4 @@
 
 [**Santolege**](https://github.com/Santolege) — идея и тестирование. Код создан с помощью OpenAI Codex.
 
-Исходный код WaveBox распространяется по [лицензии MIT](LICENSE). Внешние [FFmpeg](https://ffmpeg.org/legal.html) и [LAME](https://lame.sourceforge.io/) распространяются на своих условиях.
+Исходный код WaveBox распространяется по [лицензии MIT](LICENSE). В ZIP входит отдельная программа [FFmpeg 9.1 Essentials](https://github.com/GyanD/codexffmpeg/releases/tag/9.1) от Gyan.dev под GNU GPL v3 с кодировщиком [LAME](https://lame.sourceforge.io/). [Исходники FFmpeg](https://github.com/Santolege/WaveBox/releases/download/v1.7.0/FFmpeg-9.1-source-74e4393595.zip) и [сведения о сборке](THIRD-PARTY.md).
