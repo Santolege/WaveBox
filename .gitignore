@@ -1,0 +1,8 @@
+/build/
+*.wav
+*.mp3
+*.part
+*.pcm
+*.exe
+*.pdb
+.vs/
